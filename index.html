@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowMind · 心流 — 智能专注与成长平台</title>
+  <meta name="description" content="集中精力、追踪习惯、洞察自我。一个让你爱上自律的全能成长工具。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E🧠%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 启动加载屏 -->
+  <div id="splash" class="splash">
+    <div class="splash-logo">
+      <div class="splash-orb"></div>
+      <h1>FlowMind</h1>
+      <p>心流 · 让专注成为习惯</p>
+    </div>
+  </div>
+
+  <!-- 应用主体 -->
+  <div id="app" class="app hidden">
+    <!-- 侧边导航 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-orb"></div>
+        <div>
+          <div class="brand-name">FlowMind</div>
+          <div class="brand-sub">心流 v1.0</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">◐</span><span>仪表盘</span>
+        </button>
+        <button class="nav-item" data-view="focus">
+          <span class="nav-icon">◉</span><span>专注</span>
+        </button>
+        <button class="nav-item" data-view="tasks">
+          <span class="nav-icon">▤</span><span>任务</span>
+        </button>
+        <button class="nav-item" data-view="habits">
+          <span class="nav-icon">✦</span><span>习惯</span>
+        </button>
+        <button class="nav-item" data-view="mood">
+          <span class="nav-icon">♡</span><span>心情</span>
+        </button>
+        <button class="nav-item" data-view="insights">
+          <span class="nav-icon">◬</span><span>洞察</span>
+        </button>
+        <button class="nav-item" data-view="achievements">
+          <span class="nav-icon">★</span><span>成就</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙</span><span>设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="theme-toggle" id="themeToggle" title="切换主题 (Ctrl+T)">
+          <span class="theme-icon">☾</span>
+        </button>
+        <button class="ghost-btn" id="helpBtn" title="帮助">?</button>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main">
+      <!-- 顶栏 -->
+      <header class="topbar">
+        <div>
+          <div class="greeting" id="greeting">你好</div>
+          <div class="date" id="dateLine"></div>
+        </div>
+        <div class="topbar-right">
+          <div class="streak-badge" id="streakBadge" title="连续专注天数">
+            <span>🔥</span><span id="streakCount">0</span> 天
+          </div>
+          <div class="level-badge" id="levelBadge" title="等级与经验">
+            Lv.<span id="userLevel">1</span>
+            <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 视图容器 -->
+      <div class="view-container">
+
+        <!-- 仪表盘 -->
+        <section class="view active" id="view-dashboard">
+          <div class="grid-2">
+            <div class="card hero-card">
+              <div class="hero-quote" id="heroQuote">"专注是最稀缺的资源。"</div>
+              <div class="hero-author" id="heroAuthor">— 凯文·凯利</div>
+              <button class="primary-btn big" onclick="App.switchView('focus')">开始今天的第一段心流 →</button>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-row">
+                <div class="stat">
+                  <div class="stat-num" id="stat-today-focus">0</div>
+                  <div class="stat-label">今日专注 (分钟)</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-num" id="stat-tasks-done">0</div>
+                  <div class="stat-label">今日完成任务</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-num" id="stat-habits-done">0</div>
+                  <div class="stat-label">今日打卡习惯</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title">本周专注趋势</h3>
+              <canvas id="weeklyChart" height="160"></canvas>
+            </div>
+            <div class="card">
+              <h3 class="card-title">今日重点</h3>
+              <div id="todayTasks" class="mini-task-list">
+                <div class="empty">还没有今日任务，去任务页添加吧</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">最近成就</h3>
+            <div id="recentAchievements" class="achievement-row">
+              <div class="empty">开始你的第一段专注，解锁第一个成就 ✨</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 专注 -->
+        <section class="view" id="view-focus">
+          <div class="focus-stage">
+            <div class="focus-mode-tabs">
+              <button class="mode-tab active" data-mode="pomodoro">番茄钟 25min</button>
+              <button class="mode-tab" data-mode="deep">深度心流 50min</button>
+              <button class="mode-tab" data-mode="short">短冲刺 10min</button>
+              <button class="mode-tab" data-mode="custom">自定义</button>
+            </div>
+
+            <div class="timer-ring">
+              <svg viewBox="0 0 220 220" class="ring-svg">
+                <circle cx="110" cy="110" r="100" class="ring-bg"></circle>
+                <circle cx="110" cy="110" r="100" class="ring-fg" id="ringFg"></circle>
+              </svg>
+              <div class="timer-display">
+                <div class="time" id="timerDisplay">25:00</div>
+                <div class="phase" id="timerPhase">准备就绪</div>
+              </div>
+            </div>
+
+            <div class="focus-input">
+              <input type="text" id="focusTaskInput" placeholder="我正在专注于…（按 Enter 开始）" maxlength="60" />
+            </div>
+
+            <div class="timer-controls">
+              <button class="ghost-btn" id="resetTimer">重置</button>
+              <button class="primary-btn big" id="startTimer">开始专注</button>
+              <button class="ghost-btn" id="skipTimer">跳过</button>
+            </div>
+
+            <div class="focus-tip">
+              💡 在此期间，请关闭通知、暂离社交媒体。完成后将获得经验值与白噪音奖励。
+            </div>
+
+            <div class="ambient-row">
+              <div class="ambient-title">环境音 (Beta)</div>
+              <div class="ambient-buttons">
+                <button class="amb-btn" data-amb="off">静音</button>
+                <button class="amb-btn" data-amb="rain">🌧 雨声</button>
+                <button class="amb-btn" data-amb="cafe">☕ 咖啡馆</button>
+                <button class="amb-btn" data-amb="forest">🌲 森林</button>
+                <button class="amb-btn" data-amb="wave">🌊 海浪</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">今日专注记录</h3>
+            <div id="focusLog" class="focus-log">
+              <div class="empty">还没有专注记录，开始第一段吧 🚀</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 任务 -->
+        <section class="view" id="view-tasks">
+          <div class="card">
+            <div class="task-input-row">
+              <input type="text" id="newTaskInput" placeholder="添加任务…（按 Enter）" />
+              <select id="newTaskPriority" title="优先级">
+                <option value="low">普通</option>
+                <option value="medium" selected>重要</option>
+                <option value="high">紧急</option>
+              </select>
+              <button class="primary-btn" id="addTaskBtn">添加</button>
+            </div>
+            <div class="task-filters">
+              <button class="filter-btn active" data-filter="all">全部</button>
+              <button class="filter-btn" data-filter="active">未完成</button>
+              <button class="filter-btn" data-filter="done">已完成</button>
+              <button class="filter-btn" data-filter="high">紧急</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="taskList" class="task-list">
+              <div class="empty">还没有任务。完成第一个任务可获得 10 经验 ✨</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 习惯 -->
+        <section class="view" id="view-habits">
+          <div class="card">
+            <div class="habit-input-row">
+              <input type="text" id="newHabitInput" placeholder="新习惯名称，例如：每天阅读 30 分钟" maxlength="40" />
+              <select id="newHabitColor">
+                <option value="#7c3aed">紫</option>
+                <option value="#06b6d4">青</option>
+                <option value="#10b981">绿</option>
+                <option value="#f59e0b">琥</option>
+                <option value="#ef4444">红</option>
+                <option value="#ec4899">粉</option>
+              </select>
+              <button class="primary-btn" id="addHabitBtn">添加习惯</button>
+            </div>
+          </div>
+
+          <div id="habitsList" class="habits-list">
+            <div class="card empty-card">
+              <div class="empty">还没有习惯。研究显示，66 天可形成稳定习惯，今天就开始吧 🌱</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 心情 -->
+        <section class="view" id="view-mood">
+          <div class="card">
+            <h3 class="card-title">今天感觉如何？</h3>
+            <div class="mood-picker" id="moodPicker">
+              <button class="mood-btn" data-mood="1" title="糟糕">😞</button>
+              <button class="mood-btn" data-mood="2" title="一般">😐</button>
+              <button class="mood-btn" data-mood="3" title="不错">🙂</button>
+              <button class="mood-btn" data-mood="4" title="很好">😄</button>
+              <button class="mood-btn" data-mood="5" title="完美">🤩</button>
+            </div>
+            <textarea id="moodNote" placeholder="今天发生了什么？想记录的心情、感悟或灵感…" maxlength="500"></textarea>
+            <div class="row-right">
+              <button class="primary-btn" id="saveMoodBtn">保存今天的心情</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">心情日历 (最近 30 天)</h3>
+            <div id="moodCalendar" class="mood-calendar"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">日志回顾</h3>
+            <div id="moodHistory" class="mood-history">
+              <div class="empty">还没有日志。记录每天的心情，会成为未来最珍贵的礼物 💌</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 洞察 -->
+        <section class="view" id="view-insights">
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title">最近 7 天专注分布</h3>
+              <canvas id="insightFocusChart" height="180"></canvas>
+            </div>
+            <div class="card">
+              <h3 class="card-title">习惯完成率</h3>
+              <canvas id="insightHabitChart" height="180"></canvas>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title">心情曲线</h3>
+              <canvas id="insightMoodChart" height="180"></canvas>
+            </div>
+            <div class="card">
+              <h3 class="card-title">关键数据</h3>
+              <div class="kpi-grid">
+                <div class="kpi"><div class="kpi-num" id="kpi-total-focus">0</div><div class="kpi-label">累计专注（分钟）</div></div>
+                <div class="kpi"><div class="kpi-num" id="kpi-total-sessions">0</div><div class="kpi-label">累计专注次数</div></div>
+                <div class="kpi"><div class="kpi-num" id="kpi-total-tasks">0</div><div class="kpi-label">累计完成任务</div></div>
+                <div class="kpi"><div class="kpi-num" id="kpi-best-streak">0</div><div class="kpi-label">最长连续天数</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">AI 智能建议</h3>
+            <div id="aiSuggestion" class="ai-suggestion">分析你的数据中…</div>
+          </div>
+        </section>
+
+        <!-- 成就 -->
+        <section class="view" id="view-achievements">
+          <div class="card">
+            <h3 class="card-title">我的徽章</h3>
+            <div id="achievementsGrid" class="achievement-grid"></div>
+          </div>
+        </section>
+
+        <!-- 设置 -->
+        <section class="view" id="view-settings">
+          <div class="card">
+            <h3 class="card-title">个人</h3>
+            <div class="settings-row">
+              <label>昵称</label>
+              <input type="text" id="settingName" placeholder="给自己取个名字" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">专注</h3>
+            <div class="settings-row"><label>番茄钟 (分钟)</label><input type="number" id="settingPomodoro" min="1" max="180" /></div>
+            <div class="settings-row"><label>深度心流 (分钟)</label><input type="number" id="settingDeep" min="1" max="180" /></div>
+            <div class="settings-row"><label>短冲刺 (分钟)</label><input type="number" id="settingShort" min="1" max="180" /></div>
+            <div class="settings-row"><label>自定义时长 (分钟)</label><input type="number" id="settingCustom" min="1" max="180" /></div>
+            <div class="settings-row"><label>休息时长 (分钟)</label><input type="number" id="settingBreak" min="1" max="60" /></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">通知与声音</h3>
+            <div class="settings-row"><label>桌面通知</label><label class="switch"><input type="checkbox" id="settingNotify" /><span class="slider"></span></label></div>
+            <div class="settings-row"><label>完成提示音</label><label class="switch"><input type="checkbox" id="settingSound" /><span class="slider"></span></label></div>
+            <div class="settings-row"><label>主题</label>
+              <select id="settingTheme">
+                <option value="dark">暗夜紫</option>
+                <option value="light">晨曦白</option>
+                <option value="ocean">海洋蓝</option>
+                <option value="forest">森林绿</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">数据</h3>
+            <div class="settings-row two-btns">
+              <button class="primary-btn" id="exportBtn">导出所有数据</button>
+              <button class="ghost-btn" id="importBtn">导入数据</button>
+              <input type="file" id="importFile" accept="application/json" hidden />
+            </div>
+            <div class="settings-row two-btns">
+              <button class="danger-btn" id="resetBtn">重置全部数据</button>
+            </div>
+          </div>
+
+          <div class="card about-card">
+            <h3 class="card-title">关于 FlowMind</h3>
+            <p>FlowMind (心流) 是一款专注于个人成长的现代化生产力工具。它把番茄工作法、习惯养成科学与情绪追踪结合在一起，帮你找到自己最高效的节奏。</p>
+            <p class="muted">版本 1.0 · 本地离线运行 · 你的数据只在你的设备上 ✦</p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Toast 容器 -->
+    <div id="toastWrap" class="toast-wrap"></div>
+
+    <!-- 帮助弹窗 -->
+    <div id="helpModal" class="modal hidden">
+      <div class="modal-body">
+        <h2>欢迎来到 FlowMind ✦</h2>
+        <p>这里有几个能让你更顺手的小技巧：</p>
+        <ul>
+          <li><b>Ctrl + T</b>：切换浅色 / 深色主题</li>
+          <li><b>Ctrl + Space</b>：开始 / 暂停当前专注</li>
+          <li><b>数字键 1-8</b>：快速切换侧边导航</li>
+          <li>每完成一段专注、一个任务、一次打卡，都会获得经验值并解锁徽章</li>
+          <li>所有数据都安全地存储在本地，不会上传任何服务器</li>
+        </ul>
+        <button class="primary-btn" onclick="document.getElementById('helpModal').classList.add('hidden')">知道啦</button>
+      </div>
+    </div>
+
+    <!-- 等级提升弹窗 -->
+    <div id="levelUpModal" class="modal hidden">
+      <div class="modal-body level-up">
+        <div class="lvl-emoji">🎉</div>
+        <h2>等级提升！</h2>
+        <div class="lvl-text">恭喜达到 Lv.<span id="newLevelNum">2</span></div>
+        <p>继续保持专注，下一个里程碑就在前面 ✨</p>
+        <button class="primary-btn" onclick="document.getElementById('levelUpModal').classList.add('hidden')">继续</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
